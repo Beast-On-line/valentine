@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Will You Be My Valentine?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      }
+
+      .card {
+        background: white;
+        padding: 40px 50px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        position: relative;
+        width: 700px;
+      }
+
+      h1 {
+        color: #e63946;
+        margin-bottom: 30px;
+      }
+
+      .buttons {
+        position: relative;
+        height: 200px;
+        width: 100%;
+      }
+
+      button {
+        padding: 12px 30px;
+        font-size: 16px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      #yesBtn {
+        background-color: #e63946;
+        color: white;
+        position: relative;
+        z-index: 2;
+      }
+
+      #yesBtn:hover {
+        background-color: #d62839;
+        transform: scale(1.05);
+      }
+
+      #noBtn {
+        background-color: #adb5bd;
+        color: #333;
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 1;
+      }
+
+      #noBtn:hover {
+        background-color: #868e96;
+      }
+
+      .message {
+        margin-top: 20px;
+        font-size: 18px;
+        color: #2a9d8f;
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .celebration {
+        display: none;
+        margin-top: 20px;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .celebration img {
+        width: 300px;
+        height: auto;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Will you be my Valentine? ❤️</h1>
+
+      <div class="buttons" id="btns">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 🙈</button>
+      </div>
+
+      <div class="celebration" id="celebration">
+        <img
+          src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExa3JzZnU4aTFuM29pbzVqc24xOTVod3VweGt0ODF2c2FnNXJsenk5NiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/11sBLVxNs7v6WA/giphy.gif"
+          alt="Celebration"
+        />
+      </div>
+
+      <div id="disclaimer">
+        <p>"No" is bit shy !!</p>
+      </div>
+
+      <div class="message" id="message">I knew you couldn't resist! 😍💖</div>
+    </div>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const message = document.getElementById("message");
+      const celebration = document.getElementById("celebration");
+      const buttonsBox = document.querySelector(".buttons");
+
+      let isMoving = false;
+      let lastMoveTime = 0;
+
+      function moveButton(mouseX, mouseY) {
+        // Throttle: only move button every 150ms
+        const now = Date.now();
+        if (now - lastMoveTime < 150) return;
+        if (isMoving) return;
+
+        const rect = buttonsBox.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // Calculate distance from mouse to button center
+        const btnCenterX = btnRect.left + btnRect.width / 2;
+        const btnCenterY = btnRect.top + btnRect.height / 2;
+        const distanceX = mouseX - btnCenterX;
+        const distanceY = mouseY - btnCenterY;
+        const distance = Math.sqrt(
+          distanceX * distanceX + distanceY * distanceY,
+        );
+
+        // Trigger distance increased for smoother experience
+        const triggerDistance = 100;
+
+        if (distance < triggerDistance) {
+          isMoving = true;
+          lastMoveTime = now;
+
+          // Calculate safe zone boundaries with padding
+          const padding = 20;
+          const maxX = rect.width - btnRect.width - padding;
+          const maxY = rect.height - btnRect.height - padding;
+
+          // Move button away from mouse
+          let newX, newY;
+
+          // Calculate opposite direction from mouse
+          const angle = Math.atan2(-distanceY, -distanceX);
+
+          // Try to move to opposite side
+          const currentX = btnRect.left - rect.left;
+          const currentY = btnRect.top - rect.top;
+
+          // Generate new position far from mouse
+          const moveDistance = 150;
+          newX = currentX + Math.cos(angle) * moveDistance;
+          newY = currentY + Math.sin(angle) * moveDistance;
+
+          // Keep within bounds with extra randomness if hitting edges
+          if (newX < padding || newX > maxX || newY < padding || newY > maxY) {
+            newX = padding + Math.random() * (maxX - padding);
+            newY = padding + Math.random() * (maxY - padding);
+          }
+
+          // Ensure new position is far enough from mouse
+          const newCenterX = rect.left + newX + btnRect.width / 2;
+          const newCenterY = rect.top + newY + btnRect.height / 2;
+          const newDistance = Math.sqrt(
+            Math.pow(mouseX - newCenterX, 2) + Math.pow(mouseY - newCenterY, 2),
+          );
+
+          // If still too close, move to random corner
+          if (newDistance < triggerDistance) {
+            const corners = [
+              { x: padding, y: padding },
+              { x: maxX, y: padding },
+              { x: padding, y: maxY },
+              { x: maxX, y: maxY },
+            ];
+
+            // Find corner farthest from mouse
+            let farthestCorner = corners[0];
+            let maxCornerDistance = 0;
+
+            corners.forEach((corner) => {
+              const cornerCenterX = rect.left + corner.x + btnRect.width / 2;
+              const cornerCenterY = rect.top + corner.y + btnRect.height / 2;
+              const cornerDistance = Math.sqrt(
+                Math.pow(mouseX - cornerCenterX, 2) +
+                  Math.pow(mouseY - cornerCenterY, 2),
+              );
+              if (cornerDistance > maxCornerDistance) {
+                maxCornerDistance = cornerDistance;
+                farthestCorner = corner;
+              }
+            });
+
+            newX = farthestCorner.x;
+            newY = farthestCorner.y;
+          }
+
+          noBtn.style.left = newX + "px";
+          noBtn.style.top = newY + "px";
+          noBtn.style.transform = "none";
+
+          setTimeout(() => {
+            isMoving = false;
+          }, 300);
+        }
+      }
+
+      buttonsBox.addEventListener("mousemove", (e) => {
+        moveButton(e.clientX, e.clientY);
+      });
+
+      // Prevent clicking the No button (extra safety)
+      noBtn.addEventListener("mouseenter", (e) => {
+        moveButton(e.clientX, e.clientY);
+      });
+
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        moveButton(e.clientX, e.clientY);
+      });
+
+      yesBtn.addEventListener("click", () => {
+        message.style.display = "block";
+        celebration.style.display = "block";
+        noBtn.style.display = "none";
+        disclaimer.style.display = "none";
+        btns.style.display = "none";
+      });
+    </script>
+  </body>
+</html>
